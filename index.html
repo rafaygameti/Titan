@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TITAN Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .page { display: none; width: 100%; max-width: 360px; flex-direction: column; align-items: center; }
+    .page.active { display: flex; }
+
+    /* LOGO */
+    .logo-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .logo-box {
+      width: 120px; height: 120px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .logo-img { width: 90px; height: 130px; object-fit: contain; }
+    .portal-title {
+      font-size: 22px; font-weight: 700; color: #111;
+      margin-top: 2px; letter-spacing: 0.2px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex; width: 100%;
+      background: #ebebeb;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    .tab {
+      flex: 1; padding: 10px 0;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 500;
+      cursor: pointer;
+      background: transparent; color: #888;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .tab.active {
+      background: #fff; color: #111;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px 22px 20px;
+      width: 100%;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 18px; font-weight: 700; color: #111; margin-bottom: 5px; }
+    .card-subtitle { font-size: 13px; color: #888; line-height: 1.5; margin-bottom: 16px; }
+
+    /* FIELDS */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 14px; font-weight: 500; color: #222; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    .input-wrap input {
+      width: 100%; padding: 10px 12px;
+      border: 1.5px solid #dde1ee;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: #222; outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-wrap input:focus { border-color: #3c4a8a; }
+    .input-wrap input.error-input { border-color: #e74c3c; }
+
+    .toggle-btn {
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: #aaa; display: flex; align-items: center;
+    }
+    .toggle-btn svg { width: 20px; height: 20px; }
+
+    .error-msg { font-size: 12px; color: #e74c3c; margin-top: 4px; display: none; }
+
+    /* BUTTONS */
+    .btn-primary {
+      width: 100%; padding: 11px;
+      background: #2f3d7e; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 1.5px; cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+    .btn-primary:hover { background: #253069; }
+
+    .btn-secondary {
+      width: 100%; padding: 11px;
+      background: #fff; color: #222;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-secondary:hover { background: #f5f5f5; border-color: #bbb; }
+
+    /* FORGOT PASSWORD */
+    .forgot-link {
+      display: block; text-align: center;
+      margin-top: 12px;
+      font-size: 14px; color: #2f3d7e;
+      cursor: pointer; text-decoration: none;
+      background: none; border: none;
+      font-family: inherit; width: 100%;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* BACK LINK */
+    .back-link {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; color: #2f3d7e;
+      cursor: pointer; margin-bottom: 12px;
+      align-self: flex-start;
+      background: none; border: none;
+      padding: 0; font-family: inherit;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* PANEL */
+    .panel { display: none; }
+    .panel.active { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════ -->
+<!--   PAGE 1: STUDENT PORTAL   -->
+<!-- ════════════════════════════ -->
+<div class="page active" id="page-student">
+
+  <div class="logo-area">
+    <div class="logo-box">
+      <img src="imagespl/titan.png" alt="TITAN" class="logo-img" onerror="this.style.display='none';" />
+    </div>
+    <div class="portal-title">Student Portal</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="s-tab-login" onclick="switchTab('s','login')">Login</button>
+    <button class="tab" id="s-tab-create" onclick="switchTab('s','create')">Create Password</button>
+  </div>
+
+  <div class="card">
+
+    <!-- LOGIN -->
+    <div class="panel active" id="s-panel-login">
+      <div class="card-title">Login</div>
+      <div class="card-subtitle">Kindly provide the CNIC number and password used during TITAN course registration.</div>
+
+      <div class="field">
+        <label>CNIC <span style="color:#e74c3c">*</span></label>
+        <div class="input-wrap">
+          <input type="text" id="s-cnic" placeholder="" maxlength="15" oninput="formatCNIC(this)" />
+        </div>
+        <div class="error-msg" id="s-cnic-err">Please enter a valid CNIC (e.g. 42101-1234567-1)</div>
+      </div>
+
+      <div class="field">
+        <label>Password <span style="color:#e74c3c">*</span></label>
+        <div class="input-wrap">
+          <input type="password" id="s-pass" placeholder="" />
+          <button class="toggle-btn" onclick="togglePwd('s-pass','s-eye','s-eye-off')" type="button">
+            <svg id="s-eye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="s-eye-off" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M3 3l18 18"/></svg>
+          </button>
+        </div>
+        <div class="error-msg" id="s-pass-err">Password is required</div>
+      </div>
+
+      <button class="btn-primary" onclick="handleStudentLogin()">LOGIN</button>
+    </div>
+
+    <!-- CREATE PASSWORD -->
+    <div class="panel" id="s-panel-create">
+      <div class="card-title">Create a Password</div>
+      <div class="card-subtitle">Kindly provide the CNIC number and DOB used during TITAN course registration.</div>
+
+      <div class="field">
+        <label>CNIC <span style="color:#e74c3c">*</span></label>
+        <div class="input-wrap">
+          <input type="text" id="s-cp-cnic" placeholder="" maxlength="15" oninput="formatCNIC(this)" />
+        </div>
+        <div class="error-msg" id="s-cp-cnic-err">Please enter a valid CNIC</div>
+      </div>
+
+      <div class="field">
+        <label>DOB <span style="color:#e74c3c">*</span></label>
+        <div class="input-wrap">
+          <input type="date" id="s-cp-dob" />
+        </div>
+        <div class="error-msg" id="s-cp-dob-err">Date of birth is required</div>
+      </div>
+
+      <div class="field">
+        <label>Password <span style="color:#e74c3c">*</span></label>
+        <div class="input-wrap">
+          <input type="password" id="s-cp-pass" placeholder="" />
+          <button class="toggle-btn" onclick="togglePwd('s-cp-pass','s-cp-eye','s-cp-eye-off')" type="button">
+            <svg id="s-cp-eye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="s-cp-eye-off" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M3 3l18 18"/></svg>
+          </button>
+        </div>
+        <div class="error-msg" id="s-cp-pass-err">Password is required</div>
+      </div>
+
+      <button class="btn-primary" onclick="handleStudentCreate()">SUBMIT</button>
+    </div>
+
+  </div>
+
+  <button class="btn-secondary" onclick="goToTrainer()">Login as teacher</button>
+
+</div>
+
+
+<!-- ════════════════════════════ -->
+<!--   PAGE 2: TRAINER PORTAL   -->
+<!-- ════════════════════════════ -->
+<div class="page" id="page-trainer">
+
+  <div class="logo-area">
+    <div class="logo-box">
+      <img src="imagespl/titan.png" alt="TITAN" class="logo-img" onerror="this.style.display='none';" />
+    </div>
+    <div class="portal-title">Trainer Portal</div>
+  </div>
+
+  <button class="back-link" onclick="goToStudent()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    Back to Student Portal
+  </button>
+
+  <div class="card">
+    <div class="card-title">Login</div>
+    <div class="card-subtitle">Kindly provide your email and password to access the trainer portal.</div>
+
+    <div class="field">
+      <label>Email <span style="color:#e74c3c">*</span></label>
+      <div class="input-wrap">
+        <input type="email" id="t-email" placeholder="" />
+      </div>
+      <div class="error-msg" id="t-email-err">Please enter a valid email</div>
+    </div>
+
+    <div class="field">
+      <label>Password <span style="color:#e74c3c">*</span></label>
+      <div class="input-wrap">
+        <input type="password" id="t-pass" placeholder="" />
+        <button class="toggle-btn" onclick="togglePwd('t-pass','t-eye','t-eye-off')" type="button">
+          <svg id="t-eye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="t-eye-off" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M3 3l18 18"/></svg>
+        </button>
+      </div>
+      <div class="error-msg" id="t-pass-err">Password is required</div>
+    </div>
+
+    <button class="btn-primary" onclick="handleTrainerLogin()">LOGIN</button>
+    <button class="forgot-link" onclick="alert('Forgot password flow yahan hoga')">Forgot Password?</button>
+  </div>
+
+  <button class="btn-secondary" onclick="goToStudent()">Login as student</button>
+
+</div>
+
+<script>
+  // PAGE SWITCH
+  function goToTrainer() {
+    document.getElementById('page-student').classList.remove('active');
+    document.getElementById('page-trainer').classList.add('active');
+    window.scrollTo(0,0);
+  }
+  function goToStudent() {
+    document.getElementById('page-trainer').classList.remove('active');
+    document.getElementById('page-student').classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  // TAB SWITCH (prefix: 's' for student, 't' for teacher)
+  function switchTab(prefix, tab) {
+    ['login','create'].forEach(t => {
+      document.getElementById(prefix+'-tab-'+t).classList.remove('active');
+      document.getElementById(prefix+'-panel-'+t).classList.remove('active');
+    });
+    document.getElementById(prefix+'-tab-'+tab).classList.add('active');
+    document.getElementById(prefix+'-panel-'+tab).classList.add('active');
+  }
+
+  // CNIC FORMAT
+  function formatCNIC(input) {
+    let v = input.value.replace(/\D/g,'');
+    if (v.length > 12) v = v.slice(0,5)+'-'+v.slice(5,12)+'-'+v.slice(12,13);
+    else if (v.length > 5) v = v.slice(0,5)+'-'+v.slice(5);
+    input.value = v;
+  }
+
+  // TOGGLE PASSWORD
+  function togglePwd(inp, on, off) {
+    const i = document.getElementById(inp);
+    const a = document.getElementById(on);
+    const b = document.getElementById(off);
+    if (i.type==='password') { i.type='text'; a.style.display='none'; b.style.display='block'; }
+    else { i.type='password'; a.style.display='block'; b.style.display='none'; }
+  }
+
+  // HELPERS
+  function validCNIC(v) { return /^\d{5}-\d{7}-\d$/.test(v); }
+  function setErr(inputId, errId, show) {
+    document.getElementById(inputId).classList.toggle('error-input', show);
+    document.getElementById(errId).style.display = show ? 'block' : 'none';
+  }
+
+  // STUDENT LOGIN
+  function handleStudentLogin() {
+    const cnic = document.getElementById('s-cnic').value.trim();
+    const pass = document.getElementById('s-pass').value.trim();
+    let ok = true;
+    if (!validCNIC(cnic)) { setErr('s-cnic','s-cnic-err',true); ok=false; } else setErr('s-cnic','s-cnic-err',false);
+    if (!pass) { setErr('s-pass','s-pass-err',true); ok=false; } else setErr('s-pass','s-pass-err',false);
+    if (ok) alert('Student login successful! ✓');
+  }
+
+  // STUDENT CREATE PASSWORD
+  function handleStudentCreate() {
+    const cnic = document.getElementById('s-cp-cnic').value.trim();
+    const dob  = document.getElementById('s-cp-dob').value;
+    const pass = document.getElementById('s-cp-pass').value.trim();
+    let ok = true;
+    if (!validCNIC(cnic)) { setErr('s-cp-cnic','s-cp-cnic-err',true); ok=false; } else setErr('s-cp-cnic','s-cp-cnic-err',false);
+    if (!dob) { setErr('s-cp-dob','s-cp-dob-err',true); ok=false; } else setErr('s-cp-dob','s-cp-dob-err',false);
+    if (!pass) { setErr('s-cp-pass','s-cp-pass-err',true); ok=false; } else setErr('s-cp-pass','s-cp-pass-err',false);
+    if (ok) alert('Password created successfully! ✓');
+  }
+
+  // TRAINER LOGIN
+  function handleTrainerLogin() {
+    const email = document.getElementById('t-email').value.trim();
+    const pass  = document.getElementById('t-pass').value.trim();
+    let ok = true;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!emailOk) { setErr('t-email','t-email-err',true); ok=false; } else setErr('t-email','t-email-err',false);
+    if (!pass) { setErr('t-pass','t-pass-err',true); ok=false; } else setErr('t-pass','t-pass-err',false);
+    if (ok) alert('Trainer login successful! ✓');
+  }
+</script>
+</body>
+</html>
